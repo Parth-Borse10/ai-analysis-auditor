@@ -29,4 +29,4 @@ query = """
 for row in con.execute(query):
     print(row)
 
-con.close()   # must stay last
+con.close()    #must stay last
