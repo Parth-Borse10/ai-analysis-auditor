@@ -10,5 +10,13 @@
     "question": "What is the total revenue for each billing country?",
     "sql_file": "sql/q02.sql",
     "expected_file": "expected/q02.csv"
+  },
+
+
+  {
+    "id": "q03",
+    "question": "Who are the top 5 customers by total spending?",
+    "sql_file": "sql/q03.sql",
+    "expected_file": "expected/q03.csv"
   }
 ]

@@ -4,3 +4,4 @@ SELECT
 FROM Invoice
 GROUP BY BillingCountry
 ORDER BY revenue DESC, country;
+
