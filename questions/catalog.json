@@ -18,5 +18,13 @@
     "question": "Who are the top 5 customers by total spending?",
     "sql_file": "sql/q03.sql",
     "expected_file": "expected/q03.csv"
+  },
+
+
+  {
+    "id": "q04",
+    "question": "Who are the top 5 artists by revenue?",
+    "sql_file": "sql/q04.sql",
+    "expected_file": "expected/q04.csv"
   }
 ]
