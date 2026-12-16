@@ -1,0 +1,8 @@
+[
+  {
+    "id": "q01",
+    "question": "What is the total revenue for each genre?",
+    "sql_file": "sql/q01.sql",
+    "expected_file": "expected/q01.csv"
+  }
+]
