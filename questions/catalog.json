@@ -4,5 +4,11 @@
     "question": "What is the total revenue for each genre?",
     "sql_file": "sql/q01.sql",
     "expected_file": "expected/q01.csv"
+  },
+  {
+    "id": "q02",
+    "question": "What is the total revenue for each billing country?",
+    "sql_file": "sql/q02.sql",
+    "expected_file": "expected/q02.csv"
   }
 ]
