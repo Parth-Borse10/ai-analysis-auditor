@@ -39,5 +39,12 @@
     "question": "What are the top 5 genres by units sold?",
     "sql_file": "sql/q06.sql",
     "expected_file": "expected/q06.csv"
-  } 
+  },
+  
+    {
+    "id": "q07",
+    "question": "What is the average invoice value per country?",
+    "sql_file": "sql/q07.sql",
+    "expected_file": "expected/q07.csv"
+  }
 ]
