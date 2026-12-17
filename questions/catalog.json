@@ -26,5 +26,18 @@
     "question": "Who are the top 5 artists by revenue?",
     "sql_file": "sql/q04.sql",
     "expected_file": "expected/q04.csv"
-  }
+  },
+ 
+  {
+    "id": "q05",
+    "question": "What was the total revenue in each year?",
+    "sql_file": "sql/q05.sql",
+    "expected_file": "expected/q05.csv"
+    },
+  {
+    "id": "q06",
+    "question": "What are the top 5 genres by units sold?",
+    "sql_file": "sql/q06.sql",
+    "expected_file": "expected/q06.csv"
+  } 
 ]
