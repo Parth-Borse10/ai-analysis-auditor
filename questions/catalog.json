@@ -52,5 +52,12 @@
     "question": "Which sales rep brought in the most revenue?",
     "sql_file": "sql/q08.sql",
     "expected_file": "expected/q08.csv"
+  },
+
+    {
+    "id": "q09",
+    "question": "Which 5 tracks earned the most revenue?",
+    "sql_file": "sql/q09.sql",
+    "expected_file": "expected/q09.csv"
   }
 ]
