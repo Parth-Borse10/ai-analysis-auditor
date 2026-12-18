@@ -46,5 +46,11 @@
     "question": "What is the average invoice value per country?",
     "sql_file": "sql/q07.sql",
     "expected_file": "expected/q07.csv"
+  },
+    {
+    "id": "q08",
+    "question": "Which sales rep brought in the most revenue?",
+    "sql_file": "sql/q08.sql",
+    "expected_file": "expected/q08.csv"
   }
 ]
