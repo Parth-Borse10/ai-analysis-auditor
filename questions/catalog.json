@@ -79,5 +79,12 @@
     "question": "How many tracks does each genre have, and what is each genre's total revenue?",
     "sql_file": "sql/q12.sql",
     "expected_file": "expected/q12.csv"
+  },
+
+    {
+    "id": "q13",
+    "question": "Which customers have spent more than the average customer?",
+    "sql_file": "sql/q13.sql",
+    "expected_file": "expected/q13.csv"
   }
 ]
