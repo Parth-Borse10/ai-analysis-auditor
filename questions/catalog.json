@@ -65,5 +65,12 @@
     "question": "What is the revenue by media type?",
     "sql_file": "sql/q10.sql",
     "expected_file": "expected/q10.csv"
+  },
+
+    {
+    "id": "q11",
+    "question": "What is the average total spend per customer in each customer country?",
+    "sql_file": "sql/q11.sql",
+    "expected_file": "expected/q11.csv"
   }
 ]
