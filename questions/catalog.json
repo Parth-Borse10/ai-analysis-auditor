@@ -59,5 +59,11 @@
     "question": "Which 5 tracks earned the most revenue?",
     "sql_file": "sql/q09.sql",
     "expected_file": "expected/q09.csv"
+  },
+  {
+    "id": "q10",
+    "question": "What is the revenue by media type?",
+    "sql_file": "sql/q10.sql",
+    "expected_file": "expected/q10.csv"
   }
 ]
