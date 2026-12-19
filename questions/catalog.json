@@ -72,5 +72,12 @@
     "question": "What is the average total spend per customer in each customer country?",
     "sql_file": "sql/q11.sql",
     "expected_file": "expected/q11.csv"
+  },
+
+    {
+    "id": "q12",
+    "question": "How many tracks does each genre have, and what is each genre's total revenue?",
+    "sql_file": "sql/q12.sql",
+    "expected_file": "expected/q12.csv"
   }
 ]
