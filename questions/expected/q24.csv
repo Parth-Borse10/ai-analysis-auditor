@@ -1,0 +1,25 @@
+Country,Customers,WithCompany,WithoutCompany
+USA,13,3,10
+Canada,8,2,6
+Brazil,5,4,1
+France,5,0,5
+Germany,4,0,4
+United Kingdom,3,0,3
+Czech Republic,2,1,1
+India,2,0,2
+Portugal,2,0,2
+Argentina,1,0,1
+Australia,1,0,1
+Austria,1,0,1
+Belgium,1,0,1
+Chile,1,0,1
+Denmark,1,0,1
+Finland,1,0,1
+Hungary,1,0,1
+Ireland,1,0,1
+Italy,1,0,1
+Netherlands,1,0,1
+Norway,1,0,1
+Poland,1,0,1
+Spain,1,0,1
+Sweden,1,0,1

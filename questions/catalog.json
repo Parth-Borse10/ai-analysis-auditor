@@ -168,5 +168,11 @@
     "question": "How many customers have placed 1 order, 2 orders, 3 orders and so on?",
     "sql_file": "sql/q26.sql",
     "expected_file": "expected/q26.csv"
+  },
+    {
+    "id": "q27",
+    "question": "Which customers spent more than 10 in 2012, and how much did they spend that year?",
+    "sql_file": "sql/q27.sql",
+    "expected_file": "expected/q27.csv"
   }
 ]
