@@ -4,7 +4,6 @@ from pathlib import Path
 con = sqlite3.connect("data/db/Chinook_Sqlite.sqlite")
 rows = con.execute(Path("questions/sql/q23.sql").read_text()).fetchall()  # Id, Name, Tracks, Minutes
 
-# Independent check: count tracks and add up milliseconds per playlist in Python
 agg = {}
 for pid, ms in con.execute("""
     SELECT pt.PlaylistId, t.Milliseconds
