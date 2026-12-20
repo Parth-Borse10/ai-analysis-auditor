@@ -198,5 +198,18 @@
     "question": "Which 5 customers have the longest span in days between their first and last purchase?",
     "sql_file": "sql/q31.sql",
     "expected_file": "expected/q31.csv"
+  },
+  {
+    "id": "q32",
+    "question": "Split customers into four spend quartiles; for each quartile, how many customers are there and what are the lowest and highest spend?",
+    "sql_file": "sql/q32.sql",
+    "expected_file": "expected/q32.csv"
+  },
+  {
+    "id": "q33",
+    "question": "Which 5 genres have the most tracks with 'love' in the track name?",
+    "sql_file": "sql/q33.sql",
+    "expected_file": "expected/q33.csv"
   }
+
 ]
