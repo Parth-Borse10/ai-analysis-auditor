@@ -100,5 +100,18 @@
     "question": "What is the cumulative (running total) revenue by month?",
     "sql_file": "sql/q15.sql",
     "expected_file": "expected/q15.csv"
+  },
+
+  {
+    "id": "q16",
+    "question": "Who is the top-spending customer in each country?",
+    "sql_file": "sql/q16.sql",
+    "expected_file": "expected/q16.csv"
+  },
+  {
+    "id": "q17",
+    "question": "List every employee with the name of their manager.",
+    "sql_file": "sql/q17.sql",
+    "expected_file": "expected/q17.csv"
   }
 ]

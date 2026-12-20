@@ -1,0 +1,9 @@
+EmployeeId,Employee,Title,Manager
+1,Andrew Adams,General Manager,
+2,Nancy Edwards,Sales Manager,Andrew Adams
+3,Jane Peacock,Sales Support Agent,Nancy Edwards
+4,Margaret Park,Sales Support Agent,Nancy Edwards
+5,Steve Johnson,Sales Support Agent,Nancy Edwards
+6,Michael Mitchell,IT Manager,Andrew Adams
+7,Robert King,IT Staff,Michael Mitchell
+8,Laura Callahan,IT Staff,Michael Mitchell
