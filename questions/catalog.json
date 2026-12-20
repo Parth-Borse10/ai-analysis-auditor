@@ -113,5 +113,17 @@
     "question": "List every employee with the name of their manager.",
     "sql_file": "sql/q17.sql",
     "expected_file": "expected/q17.csv"
+  },
+  {
+    "id": "q18",
+    "question": "How many tracks have never been sold, by genre?",
+    "sql_file": "sql/q18.sql",
+    "expected_file": "expected/q18.csv"
+  },
+  {
+    "id": "q19",
+    "question": "For each year, what is the revenue from standard tracks (under 1.00) and premium tracks (1.00 or more), and the total?",
+    "sql_file": "sql/q19.sql",
+    "expected_file": "expected/q19.csv"
   }
 ]
