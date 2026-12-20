@@ -174,5 +174,17 @@
     "question": "Which customers spent more than 10 in 2012, and how much did they spend that year?",
     "sql_file": "sql/q27.sql",
     "expected_file": "expected/q27.csv"
+  },
+  {
+    "id": "q28",
+    "question": "Which is the longest track and which is the shortest track?",
+    "sql_file": "sql/q28.sql",
+    "expected_file": "expected/q28.csv"
+  },
+  {
+    "id": "q29",
+    "question": "Which are the 10 largest albums in which every track has been sold at least once?",
+    "sql_file": "sql/q29.sql",
+    "expected_file": "expected/q29.csv"
   }
 ]
