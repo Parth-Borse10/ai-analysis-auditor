@@ -186,5 +186,17 @@
     "question": "Which are the 10 largest albums in which every track has been sold at least once?",
     "sql_file": "sql/q29.sql",
     "expected_file": "expected/q29.csv"
+  },
+  {
+    "id": "q30",
+    "question": "Which customers have bought both Jazz and Metal tracks?",
+    "sql_file": "sql/q30.sql",
+    "expected_file": "expected/q30.csv"
+  },
+  {
+    "id": "q31",
+    "question": "Which 5 customers have the longest span in days between their first and last purchase?",
+    "sql_file": "sql/q31.sql",
+    "expected_file": "expected/q31.csv"
   }
 ]
