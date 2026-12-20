@@ -161,5 +161,12 @@
     "question": "How many tracks in each genre are longer than the average track length of that genre?",
     "sql_file": "sql/q25.sql",
     "expected_file": "expected/q25.csv"
+  },
+
+    {
+    "id": "q26",
+    "question": "How many customers have placed 1 order, 2 orders, 3 orders and so on?",
+    "sql_file": "sql/q26.sql",
+    "expected_file": "expected/q26.csv"
   }
 ]
