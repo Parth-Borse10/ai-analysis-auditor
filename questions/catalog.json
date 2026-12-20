@@ -125,5 +125,41 @@
     "question": "For each year, what is the revenue from standard tracks (under 1.00) and premium tracks (1.00 or more), and the total?",
     "sql_file": "sql/q19.sql",
     "expected_file": "expected/q19.csv"
+  },
+  {
+    "id": "q20",
+    "question": "Which 5 customers have bought from the most different genres?",
+    "sql_file": "sql/q20.sql",
+    "expected_file": "expected/q20.csv"
+  },
+  {
+    "id": "q21",
+    "question": "What share of total revenue (in percent) does each genre contribute?",
+    "sql_file": "sql/q21.sql",
+    "expected_file": "expected/q21.csv"
+  },
+  {
+    "id": "q22",
+    "question": "How many new customers were won each year, based on their first purchase?",
+    "sql_file": "sql/q22.sql",
+    "expected_file": "expected/q22.csv"
+  },
+  {
+    "id": "q23",
+    "question": "Which 5 playlists have the most tracks, and how long are they in minutes?",
+    "sql_file": "sql/q23.sql",
+    "expected_file": "expected/q23.csv"
+  },
+  {
+    "id": "q24",
+    "question": "For each country, how many customers are there, and how many have a company listed or not?",
+    "sql_file": "sql/q24.sql",
+    "expected_file": "expected/q24.csv"
+  },
+  {
+    "id": "q25",
+    "question": "How many tracks in each genre are longer than the average track length of that genre?",
+    "sql_file": "sql/q25.sql",
+    "expected_file": "expected/q25.csv"
   }
 ]
