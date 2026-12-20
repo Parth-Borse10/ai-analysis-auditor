@@ -210,6 +210,18 @@
     "question": "Which 5 genres have the most tracks with 'love' in the track name?",
     "sql_file": "sql/q33.sql",
     "expected_file": "expected/q33.csv"
+  },
+  {
+    "id": "q34",
+    "question": "How many invoices contain tracks from 3 or more different genres, by year?",
+    "sql_file": "sql/q34.sql",
+    "expected_file": "expected/q34.csv"
+  },
+  {
+    "id": "q35",
+    "question": "Which 5 letters do the most track names start with (letters A to Z only, ignoring case)?",
+    "sql_file": "sql/q35.sql",
+    "expected_file": "expected/q35.csv"
   }
 
 ]
