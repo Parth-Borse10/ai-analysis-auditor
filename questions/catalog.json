@@ -86,5 +86,12 @@
     "question": "Which customers have spent more than the average customer?",
     "sql_file": "sql/q13.sql",
     "expected_file": "expected/q13.csv"
+  },
+
+  {
+    "id": "q14",
+    "question": "What is the month-over-month revenue, showing each month's revenue, the previous month's revenue and the change?",
+    "sql_file": "sql/q14.sql",
+    "expected_file": "expected/q14.csv"
   }
 ]
