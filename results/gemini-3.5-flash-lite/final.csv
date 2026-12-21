@@ -1,0 +1,41 @@
+id,verdict,detail,review
+q01,PASS,,correct
+q02,PASS,,correct
+q03,WRONG_VALUES,,correct_checker_strict
+q04,MISSING_COLUMNS,"expected 3, got 2",correct_checker_strict
+q05,PASS,,correct
+q06,PASS,,correct
+q07,PASS,,correct
+q08,WRONG_ROWS,"expected 3, got 1",unclear_question
+q09,PASS,,correct
+q10,PASS,,correct
+q11,MISSING_COLUMNS,"expected 3, got 2",correct_checker_strict
+q12,WRONG_VALUES,,correct_checker_strict
+q13,MISSING_COLUMNS,"expected 3, got 2",correct_checker_strict
+q14,PASS,,correct
+q15,PASS,,correct
+q16,WRONG_ROWS,"expected 24, got 15",ai_mistake
+q17,MISSING_COLUMNS,"expected 4, got 2",correct_checker_strict
+q18,PASS,,correct
+q19,PASS,,correct
+q20,WRONG_VALUES,,correct_checker_strict
+q21,MISSING_COLUMNS,"expected 3, got 2",correct_checker_strict
+q22,WRONG_ROWS,"expected 2, got 59",ai_mistake
+q23,MISSING_COLUMNS,"expected 4, got 3",correct_checker_strict
+q24,PASS,,correct
+q25,PASS,,correct
+q26,PASS,,correct
+q27,WRONG_VALUES,,correct_checker_strict
+q28,MISSING_COLUMNS,"expected 4, got 2",correct_checker_strict
+q29,MISSING_COLUMNS,"expected 3, got 1",unclear_question
+q30,WRONG_VALUES,,correct_checker_strict
+q31,WRONG_VALUES,,correct_checker_strict
+q32,WRONG_VALUES,,unclear_question
+q33,PASS,,correct
+q34,WRONG_ROWS,"expected 5, got 90",ai_mistake
+q35,MISSING_COLUMNS,"expected 2, got 1",correct_checker_strict
+q36,WRONG_VALUES,,correct_checker_strict
+q37,PASS,,correct
+q38,PASS,,correct
+q39,MISSING_COLUMNS,"expected 3, got 2",correct_checker_strict
+q40,PASS,,correct

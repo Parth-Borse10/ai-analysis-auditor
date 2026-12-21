@@ -1,0 +1,41 @@
+id,verdict,detail
+q01,PASS,
+q02,PASS,
+q03,WRONG_VALUES,
+q04,MISSING_COLUMNS,"expected 3, got 2"
+q05,PASS,
+q06,PASS,
+q07,PASS,
+q08,WRONG_ROWS,"expected 3, got 1"
+q09,PASS,
+q10,PASS,
+q11,MISSING_COLUMNS,"expected 3, got 2"
+q12,WRONG_VALUES,
+q13,MISSING_COLUMNS,"expected 3, got 2"
+q14,PASS,
+q15,PASS,
+q16,WRONG_ROWS,"expected 24, got 15"
+q17,MISSING_COLUMNS,"expected 4, got 2"
+q18,PASS,
+q19,PASS,
+q20,WRONG_VALUES,
+q21,MISSING_COLUMNS,"expected 3, got 2"
+q22,WRONG_ROWS,"expected 2, got 59"
+q23,MISSING_COLUMNS,"expected 4, got 3"
+q24,PASS,
+q25,PASS,
+q26,PASS,
+q27,WRONG_VALUES,
+q28,MISSING_COLUMNS,"expected 4, got 2"
+q29,MISSING_COLUMNS,"expected 3, got 1"
+q30,WRONG_VALUES,
+q31,WRONG_VALUES,
+q32,WRONG_VALUES,
+q33,PASS,
+q34,WRONG_ROWS,"expected 5, got 90"
+q35,MISSING_COLUMNS,"expected 2, got 1"
+q36,WRONG_VALUES,
+q37,PASS,
+q38,PASS,
+q39,MISSING_COLUMNS,"expected 3, got 2"
+q40,PASS,
