@@ -1,0 +1,619 @@
+
+=== q03 WRONG_VALUES 
+Q: Who are the top 5 customers by total spending?
+--- MINE
+SELECT
+    c.CustomerId,
+    c.FirstName || ' ' || c.LastName AS customer,
+    ROUND(SUM(i.Total), 2) AS total_spent
+FROM Customer c
+JOIN Invoice i ON i.CustomerId = c.CustomerId
+GROUP BY c.CustomerId, c.FirstName, c.LastName
+ORDER BY total_spent DESC, c.CustomerId
+LIMIT 5;
+-> ['CustomerId', 'customer', 'total_spent'] [(6, 'Helena Holý', 49.62), (26, 'Richard Cunningham', 47.62), (57, 'Luis Rojas', 46.62)]
+--- AI
+SELECT 
+    c.FirstName, 
+    c.LastName, 
+    SUM(i.Total) AS TotalSpending
+FROM Customer c
+JOIN Invoice i ON c.CustomerId = i.CustomerId
+GROUP BY c.CustomerId, c.FirstName, c.LastName
+ORDER BY TotalSpending DESC
+LIMIT 5;
+-> ['FirstName', 'LastName', 'TotalSpending'] [('Helena', 'Holý', 49.62), ('Richard', 'Cunningham', 47.62), ('Luis', 'Rojas', 46.62)]
+
+=== q04 MISSING_COLUMNS expected 3, got 2
+Q: Who are the top 5 artists by revenue?
+--- MINE
+SELECT
+    ar.ArtistId,
+    ar.Name AS artist,
+    ROUND(SUM(il.UnitPrice * il.Quantity), 2) AS revenue
+FROM InvoiceLine il
+JOIN Track t ON t.TrackId = il.TrackId
+JOIN Album al ON al.AlbumId = t.AlbumId
+JOIN Artist ar ON ar.ArtistId = al.ArtistId
+GROUP BY ar.ArtistId, ar.Name
+ORDER BY revenue DESC, ar.ArtistId
+LIMIT 5;
+-> ['ArtistId', 'artist', 'revenue'] [(90, 'Iron Maiden', 138.6), (150, 'U2', 105.93), (50, 'Metallica', 90.09)]
+--- AI
+SELECT Artist.Name, SUM(InvoiceLine.UnitPrice * InvoiceLine.Quantity) AS Revenue
+FROM Artist
+JOIN Album ON Artist.ArtistId = Album.ArtistId
+JOIN Track ON Album.AlbumId = Track.AlbumId
+JOIN InvoiceLine ON Track.TrackId = InvoiceLine.TrackId
+GROUP BY Artist.ArtistId, Artist.Name
+ORDER BY Revenue DESC
+LIMIT 5;
+-> ['Name', 'Revenue'] [('Iron Maiden', 138.6), ('U2', 105.92999999999999), ('Metallica', 90.09)]
+
+=== q08 WRONG_ROWS expected 3, got 1
+Q: Which sales rep brought in the most revenue?
+--- MINE
+SELECT e.FirstName || ' ' || e.LastName AS sales_rep,
+       ROUND(SUM(i.Total), 2)           AS revenue
+FROM Employee e
+JOIN Customer c ON c.SupportRepId = e.EmployeeId
+JOIN Invoice  i ON i.CustomerId   = c.CustomerId
+GROUP BY e.EmployeeId
+ORDER BY revenue DESC;
+-> ['sales_rep', 'revenue'] [('Jane Peacock', 833.04), ('Margaret Park', 775.4), ('Steve Johnson', 720.16)]
+--- AI
+SELECT 
+    e.FirstName || ' ' || e.LastName AS SalesRep
+FROM Employee e
+JOIN Customer c ON e.EmployeeId = c.SupportRepId
+JOIN Invoice i ON c.CustomerId = i.CustomerId
+GROUP BY e.EmployeeId
+ORDER BY SUM(i.Total) DESC
+LIMIT 1;
+-> ['SalesRep'] [('Jane Peacock',)]
+
+=== q11 MISSING_COLUMNS expected 3, got 2
+Q: What is the average total spend per customer in each customer country?
+--- MINE
+WITH customer_spend AS (
+    SELECT c.CustomerId, c.Country, SUM(i.Total) AS Spend
+    FROM Customer c
+    JOIN Invoice i ON i.CustomerId = c.CustomerId
+    GROUP BY c.CustomerId, c.Country
+)
+SELECT
+    Country,
+    COUNT(*) AS Customers,
+    ROUND(AVG(Spend), 2) AS AvgSpendPerCustomer
+FROM customer_spend
+GROUP BY Country
+ORDER BY AvgSpendPerCustomer DESC, Country;
+-> ['Country', 'Customers', 'AvgSpendPerCustomer'] [('Chile', 1, 46.62), ('Hungary', 1, 45.62), ('Ireland', 1, 45.62)]
+--- AI
+SELECT 
+    Country, 
+    AVG(CustomerTotal) AS AvgTotalSpend
+FROM (
+    SELECT 
+        c.Country, 
+        c.CustomerId, 
+        SUM(i.Total) AS CustomerTotal
+    FROM Customer c
+    JOIN Invoice i ON c.CustomerId = i.CustomerId
+    GROUP BY c.Country, c.CustomerId
+)
+GROUP BY Country;
+-> ['Country', 'AvgTotalSpend'] [('Argentina', 37.62), ('Australia', 37.62), ('Austria', 42.62)]
+
+=== q12 WRONG_VALUES 
+Q: How many tracks does each genre have, and what is each genre's total revenue?
+--- MINE
+WITH track_counts AS (
+    SELECT GenreId, COUNT(*) AS Tracks
+    FROM Track
+    GROUP BY GenreId
+),
+genre_revenue AS (
+    SELECT t.GenreId, SUM(il.UnitPrice * il.Quantity) AS Revenue
+    FROM InvoiceLine il
+    JOIN Track t ON t.TrackId = il.TrackId
+    GROUP BY t.GenreId
+)
+SELECT
+    g.Name AS Genre,
+    COALESCE(tc.Tracks, 0) AS Tracks,
+    ROUND(COALESCE(gr.Revenue, 0), 2) AS Revenue
+FROM Genre g
+LEFT JOIN track_counts tc ON tc.GenreId = g.GenreId
+LEFT JOIN genre_revenue gr ON gr.GenreId = g.GenreId
+ORDER BY Revenue DESC, g.Name;
+-> ['Genre', 'Tracks', 'Revenue'] [('Rock', 1297, 826.65), ('Latin', 579, 382.14), ('Metal', 374, 261.36)]
+--- AI
+SELECT 
+    g.Name AS GenreName,
+    COUNT(DISTINCT t.TrackId) AS TrackCount,
+    SUM(il.UnitPrice * il.Quantity) AS TotalRevenue
+FROM Genre g
+LEFT JOIN Track t ON g.GenreId = t.GenreId
+LEFT JOIN InvoiceLine il ON t.TrackId = il.TrackId
+GROUP BY g.GenreId, g.Name;
+-> ['GenreName', 'TrackCount', 'TotalRevenue'] [('Rock', 1297, 826.65), ('Jazz', 130, 79.2), ('Metal', 374, 261.36)]
+
+=== q13 MISSING_COLUMNS expected 3, got 2
+Q: Which customers have spent more than the average customer?
+--- MINE
+WITH customer_spend AS (
+    SELECT
+        c.CustomerId,
+        c.FirstName || ' ' || c.LastName AS Customer,
+        SUM(i.Total) AS Spend
+    FROM Customer c
+    JOIN Invoice i ON i.CustomerId = c.CustomerId
+    GROUP BY c.CustomerId, c.FirstName, c.LastName
+)
+SELECT
+    CustomerId,
+    Customer,
+    ROUND(Spend, 2) AS Spend
+FROM customer_spend
+WHERE Spend > (SELECT AVG(Spend) FROM customer_spend)
+ORDER BY Spend DESC, CustomerId;
+-> ['CustomerId', 'Customer', 'Spend'] [(6, 'Helena Holý', 49.62), (26, 'Richard Cunningham', 47.62), (57, 'Luis Rojas', 46.62)]
+--- AI
+SELECT c.FirstName, c.LastName
+FROM Customer c
+JOIN Invoice i ON c.CustomerId = i.CustomerId
+GROUP BY c.CustomerId, c.FirstName, c.LastName
+HAVING SUM(i.Total) > (
+    SELECT AVG(CustomerTotal)
+    FROM (
+        SELECT SUM(Total) AS CustomerTotal
+        FROM Invoice
+        GROUP BY CustomerId
+    )
+);
+-> ['FirstName', 'LastName'] [('Luís', 'Gonçalves'), ('François', 'Tremblay'), ('Bjørn', 'Hansen')]
+
+=== q16 WRONG_ROWS expected 24, got 15
+Q: Who is the top-spending customer in each country?
+--- MINE
+WITH spend AS (
+    SELECT c.CustomerId,
+           c.FirstName || ' ' || c.LastName AS Customer,
+           c.Country,
+           ROUND(SUM(i.Total), 2) AS TotalSpent
+    FROM Customer c
+    JOIN Invoice i ON i.CustomerId = c.CustomerId
+    GROUP BY c.CustomerId
+),
+ranked AS (
+    SELECT *,
+           ROW_NUMBER() OVER (
+               PARTITION BY Country
+               ORDER BY TotalSpent DESC, CustomerId
+           ) AS rn
+    FROM spend
+)
+SELECT Country, Customer, TotalSpent
+FROM ranked
+WHERE rn = 1
+ORDER BY Country;
+-> ['Country', 'Customer', 'TotalSpent'] [('Argentina', 'Diego Gutiérrez', 37.62), ('Australia', 'Mark Taylor', 37.62), ('Austria', 'Astrid Gruber', 42.62)]
+--- AI
+SELECT c.Country, c.FirstName, c.LastName, SUM(i.Total) AS TotalSpent
+FROM Customer c
+JOIN Invoice i ON c.CustomerId = i.CustomerId
+GROUP BY c.Country
+HAVING TotalSpent = (
+    SELECT MAX(CountryTotal)
+    FROM (
+        SELECT SUM(i2.Total) AS CountryTotal
+        FROM Customer c2
+        JOIN Invoice i2 ON c2.CustomerId = i2.CustomerId
+        WHERE c2.Country = c.Country
+        GROUP BY c2.CustomerId
+    )
+)
+ORDER BY c.Country;
+-> ['Country', 'FirstName', 'LastName', 'TotalSpent'] [('Argentina', 'Diego', 'Gutiérrez', 37.62), ('Australia', 'Mark', 'Taylor', 37.62), ('Austria', 'Astrid', 'Gruber', 42.62)]
+
+=== q17 MISSING_COLUMNS expected 4, got 2
+Q: List every employee with the name of their manager.
+--- MINE
+SELECT e.EmployeeId,
+       e.FirstName || ' ' || e.LastName AS Employee,
+       e.Title,
+       m.FirstName || ' ' || m.LastName AS Manager
+FROM Employee e
+LEFT JOIN Employee m ON m.EmployeeId = e.ReportsTo
+ORDER BY e.EmployeeId;
+-> ['EmployeeId', 'Employee', 'Title', 'Manager'] [(1, 'Andrew Adams', 'General Manager', None), (2, 'Nancy Edwards', 'Sales Manager', 'Andrew Adams'), (3, 'Jane Peacock', 'Sales Support Agent', 'Nancy Edwards')]
+--- AI
+SELECT 
+    e.FirstName || ' ' || e.LastName AS Employee,
+    m.FirstName || ' ' || m.LastName AS Manager
+FROM Employee e
+LEFT JOIN Employee m ON e.ReportsTo = m.EmployeeId;
+-> ['Employee', 'Manager'] [('Andrew Adams', None), ('Nancy Edwards', 'Andrew Adams'), ('Jane Peacock', 'Nancy Edwards')]
+
+=== q20 WRONG_VALUES 
+Q: Which 5 customers have bought from the most different genres?
+--- MINE
+SELECT c.CustomerId,
+       c.FirstName || ' ' || c.LastName AS Customer,
+       COUNT(DISTINCT t.GenreId) AS GenresBought
+FROM Customer c
+JOIN Invoice i ON i.CustomerId = c.CustomerId
+JOIN InvoiceLine il ON il.InvoiceId = i.InvoiceId
+JOIN Track t ON t.TrackId = il.TrackId
+GROUP BY c.CustomerId
+ORDER BY GenresBought DESC, c.CustomerId
+LIMIT 5;
+-> ['CustomerId', 'Customer', 'GenresBought'] [(57, 'Luis Rojas', 12), (45, 'Ladislav Kovács', 11), (3, 'François Tremblay', 10)]
+--- AI
+SELECT 
+    c.CustomerId, 
+    c.FirstName, 
+    c.LastName, 
+    COUNT(DISTINCT t.GenreId) AS UniqueGenresCount
+FROM Customer c
+JOIN Invoice i ON c.CustomerId = i.CustomerId
+JOIN InvoiceLine il ON i.InvoiceId = il.InvoiceId
+JOIN Track t ON il.TrackId = t.TrackId
+GROUP BY c.CustomerId, c.FirstName, c.LastName
+ORDER BY UniqueGenresCount DESC
+LIMIT 5;
+-> ['CustomerId', 'FirstName', 'LastName', 'UniqueGenresCount'] [(57, 'Luis', 'Rojas', 12), (45, 'Ladislav', 'Kovács', 11), (3, 'François', 'Tremblay', 10)]
+
+=== q21 MISSING_COLUMNS expected 3, got 2
+Q: What share of total revenue (in percent) does each genre contribute?
+--- MINE
+SELECT g.Name AS Genre,
+       ROUND(SUM(il.UnitPrice * il.Quantity), 2) AS Revenue,
+       ROUND(100.0 * SUM(il.UnitPrice * il.Quantity)
+             / SUM(SUM(il.UnitPrice * il.Quantity)) OVER (), 2) AS PctOfTotal
+FROM InvoiceLine il
+JOIN Track t ON t.TrackId = il.TrackId
+JOIN Genre g ON g.GenreId = t.GenreId
+GROUP BY g.GenreId
+ORDER BY Revenue DESC, Genre;
+-> ['Genre', 'Revenue', 'PctOfTotal'] [('Rock', 826.65, 35.5), ('Latin', 382.14, 16.41), ('Metal', 261.36, 11.22)]
+--- AI
+SELECT 
+    g.Name AS GenreName,
+    ROUND(SUM(il.UnitPrice * il.Quantity) * 100.0 / (SELECT SUM(UnitPrice * Quantity) FROM InvoiceLine), 4) AS RevenueSharePercentage
+FROM Genre g
+JOIN Track t ON g.GenreId = t.GenreId
+JOIN InvoiceLine il ON t.TrackId = il.TrackId
+GROUP BY g.GenreId, g.Name
+ORDER BY RevenueSharePercentage DESC;
+-> ['GenreName', 'RevenueSharePercentage'] [('Rock', 35.4999), ('Latin', 16.4107), ('Metal', 11.2239)]
+
+=== q22 WRONG_ROWS expected 2, got 59
+Q: How many new customers were won each year, based on their first purchase?
+--- MINE
+WITH first_purchase AS (
+    SELECT CustomerId, MIN(InvoiceDate) AS FirstDate
+    FROM Invoice
+    GROUP BY CustomerId
+)
+SELECT strftime('%Y', FirstDate) AS Year,
+       COUNT(*) AS NewCustomers
+FROM first_purchase
+GROUP BY Year
+ORDER BY Year;
+-> ['Year', 'NewCustomers'] [('2009', 46), ('2010', 13)]
+--- AI
+SELECT 
+    strftime('%Y', MIN(i.InvoiceDate)) AS Year,
+    COUNT(DISTINCT c.CustomerId) AS NewCustomers
+FROM Customer c
+JOIN Invoice i ON c.CustomerId = i.CustomerId
+GROUP BY c.CustomerId
+ORDER BY Year;
+-> ['Year', 'NewCustomers'] [('2009', 1), ('2009', 1), ('2009', 1)]
+
+=== q23 MISSING_COLUMNS expected 4, got 3
+Q: Which 5 playlists have the most tracks, and how long are they in minutes?
+--- MINE
+SELECT p.PlaylistId,
+       p.Name,
+       COUNT(pt.TrackId) AS Tracks,
+       ROUND(SUM(t.Milliseconds) / 60000.0, 1) AS Minutes
+FROM Playlist p
+JOIN PlaylistTrack pt ON pt.PlaylistId = p.PlaylistId
+JOIN Track t ON t.TrackId = pt.TrackId
+GROUP BY p.PlaylistId
+ORDER BY Tracks DESC, p.PlaylistId
+LIMIT 5;
+-> ['PlaylistId', 'Name', 'Tracks', 'Minutes'] [(1, 'Music', 3290, 14628.1), (8, 'Music', 3290, 14628.1), (5, '90’s Music', 1477, 6645.1)]
+--- AI
+SELECT 
+    p.Name AS PlaylistName,
+    COUNT(pt.TrackId) AS TrackCount,
+    SUM(t.Milliseconds) / 60000.0 AS DurationMinutes
+FROM Playlist p
+JOIN PlaylistTrack pt ON p.PlaylistId = pt.PlaylistId
+JOIN Track t ON pt.TrackId = t.TrackId
+GROUP BY p.PlaylistId, p.Name
+ORDER BY TrackCount DESC
+LIMIT 5;
+-> ['PlaylistName', 'TrackCount', 'DurationMinutes'] [('Music', 3290, 14628.051383333333), ('Music', 3290, 14628.051383333333), ('90’s Music', 1477, 6645.085883333333)]
+
+=== q27 WRONG_VALUES 
+Q: Which customers spent more than 10 in 2012, and how much did they spend that year?
+--- MINE
+SELECT c.CustomerId,
+       c.FirstName || ' ' || c.LastName AS Customer,
+       ROUND(SUM(i.Total), 2) AS Spend2012
+FROM Customer c
+JOIN Invoice i ON i.CustomerId = c.CustomerId
+WHERE i.InvoiceDate >= '2012-01-01'
+  AND i.InvoiceDate < '2013-01-01'
+GROUP BY c.CustomerId
+HAVING ROUND(SUM(i.Total), 2) > 10
+ORDER BY Spend2012 DESC, c.CustomerId;
+-> ['CustomerId', 'Customer', 'Spend2012'] [(26, 'Richard Cunningham', 25.84), (34, 'João Fernandes', 24.77), (13, 'Fernanda Ramos', 24.75)]
+--- AI
+SELECT 
+    c.FirstName, 
+    c.LastName, 
+    SUM(i.Total) AS TotalSpent
+FROM Customer c
+JOIN Invoice i ON c.CustomerId = i.CustomerId
+WHERE strftime('%Y', i.InvoiceDate) = '2012'
+GROUP BY c.CustomerId, c.FirstName, c.LastName
+HAVING SUM(i.Total) > 10;
+-> ['FirstName', 'LastName', 'TotalSpent'] [('Luís', 'Gonçalves', 15.84), ('František', 'Wichterlová', 18.84), ('Astrid', 'Gruber', 11.88)]
+
+=== q28 MISSING_COLUMNS expected 4, got 2
+Q: Which is the longest track and which is the shortest track?
+--- MINE
+SELECT 'Longest' AS Kind, TrackId, Name, Milliseconds
+FROM (SELECT * FROM Track ORDER BY Milliseconds DESC, TrackId LIMIT 1)
+UNION ALL
+SELECT 'Shortest' AS Kind, TrackId, Name, Milliseconds
+FROM (SELECT * FROM Track ORDER BY Milliseconds ASC, TrackId LIMIT 1);
+-> ['Kind', 'TrackId', 'Name', 'Milliseconds'] [('Longest', 2820, 'Occupation / Precipice', 5286953), ('Shortest', 2461, 'É Uma Partida De Futebol', 1071)]
+--- AI
+SELECT Name, Milliseconds FROM Track WHERE Milliseconds = (SELECT MAX(Milliseconds) FROM Track)
+UNION ALL
+SELECT Name, Milliseconds FROM Track WHERE Milliseconds = (SELECT MIN(Milliseconds) FROM Track);
+-> ['Name', 'Milliseconds'] [('Occupation / Precipice', 5286953), ('É Uma Partida De Futebol', 1071)]
+
+=== q29 MISSING_COLUMNS expected 3, got 1
+Q: Which are the 10 largest albums in which every track has been sold at least once?
+--- MINE
+SELECT a.AlbumId,
+       a.Title,
+       COUNT(*) AS Tracks
+FROM Album a
+JOIN Track t ON t.AlbumId = a.AlbumId
+LEFT JOIN (SELECT DISTINCT TrackId FROM InvoiceLine) s ON s.TrackId = t.TrackId
+GROUP BY a.AlbumId
+HAVING COUNT(*) = COUNT(s.TrackId)
+ORDER BY Tracks DESC, a.AlbumId
+LIMIT 10;
+-> ['AlbumId', 'Title', 'Tracks'] [(19, 'Chemical Wedding', 11), (186, 'News Of The World', 11), (127, 'BBC Sessions [Disc 2] [Live]', 10)]
+--- AI
+SELECT al.Title
+FROM Album al
+JOIN Track t ON al.AlbumId = t.AlbumId
+GROUP BY al.AlbumId, al.Title
+HAVING MIN(
+    (SELECT COUNT(*) FROM InvoiceLine il WHERE il.TrackId = t.TrackId)
+) > 0
+ORDER BY SUM(t.Bytes) DESC
+LIMIT 10;
+-> ['Title'] [('Aquaman',), ('BBC Sessions [Disc 2] [Live]',), ('Chemical Wedding',)]
+
+=== q30 WRONG_VALUES 
+Q: Which customers have bought both Jazz and Metal tracks?
+--- MINE
+SELECT c.CustomerId,
+       c.FirstName || ' ' || c.LastName AS Customer
+FROM Customer c
+WHERE EXISTS (
+    SELECT 1
+    FROM Invoice i
+    JOIN InvoiceLine il ON il.InvoiceId = i.InvoiceId
+    JOIN Track t ON t.TrackId = il.TrackId
+    JOIN Genre g ON g.GenreId = t.GenreId
+    WHERE i.CustomerId = c.CustomerId AND g.Name = 'Jazz'
+)
+AND EXISTS (
+    SELECT 1
+    FROM Invoice i
+    JOIN InvoiceLine il ON il.InvoiceId = i.InvoiceId
+    JOIN Track t ON t.TrackId = il.TrackId
+    JOIN Genre g ON g.GenreId = t.GenreId
+    WHERE i.CustomerId = c.CustomerId AND g.Name = 'Metal'
+)
+ORDER BY c.CustomerId;
+-> ['CustomerId', 'Customer'] [(3, 'François Tremblay'), (5, 'František Wichterlová'), (7, 'Astrid Gruber')]
+--- AI
+SELECT c.CustomerId, c.FirstName, c.LastName
+FROM Customer c
+JOIN Invoice i ON c.CustomerId = i.CustomerId
+JOIN InvoiceLine il ON i.InvoiceId = il.InvoiceId
+JOIN Track t ON il.TrackId = t.TrackId
+JOIN Genre g ON t.GenreId = g.GenreId
+WHERE g.Name = 'Jazz'
+
+INTERSECT
+
+SELECT c.CustomerId, c.FirstName, c.LastName
+FROM Customer c
+JOIN Invoice i ON c.CustomerId = i.CustomerId
+JOIN InvoiceLine il ON i.InvoiceId = il.InvoiceId
+JOIN Track t ON il.TrackId = t.TrackId
+JOIN Genre g ON t.GenreId = g.GenreId
+WHERE g.Name = 'Metal';
+-> ['CustomerId', 'FirstName', 'LastName'] [(3, 'François', 'Tremblay'), (5, 'František', 'Wichterlová'), (7, 'Astrid', 'Gruber')]
+
+=== q31 WRONG_VALUES 
+Q: Which 5 customers have the longest span in days between their first and last purchase?
+--- MINE
+SELECT CustomerId,
+       date(MIN(InvoiceDate)) AS FirstPurchase,
+       date(MAX(InvoiceDate)) AS LastPurchase,
+       CAST(ROUND(julianday(date(MAX(InvoiceDate))) - julianday(date(MIN(InvoiceDate)))) AS INTEGER) AS DaysBetween
+FROM Invoice
+GROUP BY CustomerId
+ORDER BY DaysBetween DESC, CustomerId
+LIMIT 5;
+-> ['CustomerId', 'FirstPurchase', 'LastPurchase', 'DaysBetween'] [(23, '2009-01-11', '2013-12-04', 1788), (4, '2009-01-02', '2013-10-03', 1735), (8, '2009-01-03', '2013-10-04', 1735)]
+--- AI
+SELECT 
+    c.CustomerId,
+    c.FirstName,
+    c.LastName,
+    CAST(JULIANDAY(MAX(i.InvoiceDate)) - JULIANDAY(MIN(i.InvoiceDate)) AS INTEGER) AS SpanInDays
+FROM Customer c
+JOIN Invoice i ON c.CustomerId = i.CustomerId
+GROUP BY c.CustomerId, c.FirstName, c.LastName
+ORDER BY SpanInDays DESC
+LIMIT 5;
+-> ['CustomerId', 'FirstName', 'LastName', 'SpanInDays'] [(23, 'John', 'Gordon', 1788), (4, 'Bjørn', 'Hansen', 1735), (8, 'Daan', 'Peeters', 1735)]
+
+=== q32 WRONG_VALUES 
+Q: Split customers into four spend quartiles; for each quartile, how many customers are there and what are the lowest and highest spend?
+--- MINE
+WITH spend AS (
+    SELECT CustomerId, ROUND(SUM(Total), 2) AS Spent
+    FROM Invoice
+    GROUP BY CustomerId
+),
+tiles AS (
+    SELECT CustomerId,
+           Spent,
+           NTILE(4) OVER (ORDER BY Spent DESC, CustomerId) AS Quartile
+    FROM spend
+)
+SELECT Quartile,
+       COUNT(*) AS Customers,
+       MIN(Spent) AS MinSpent,
+       MAX(Spent) AS MaxSpent
+FROM tiles
+GROUP BY Quartile
+ORDER BY Quartile;
+-> ['Quartile', 'Customers', 'MinSpent', 'MaxSpent'] [(1, 15, 39.62, 49.62), (2, 15, 37.62, 39.62), (3, 15, 37.62, 37.62)]
+--- AI
+WITH CustomerSpend AS (
+    SELECT 
+        c.CustomerId,
+        SUM(i.Total) AS TotalSpend
+    FROM Customer c
+    JOIN Invoice i ON c.CustomerId = i.CustomerId
+    GROUP BY c.CustomerId
+),
+Quartiles AS (
+    SELECT 
+        CustomerId,
+        TotalSpend,
+        NTILE(4) OVER (ORDER BY TotalSpend ASC) AS SpendQuartile
+    FROM CustomerSpend
+)
+SELECT 
+    SpendQuartile,
+    COUNT(CustomerId) AS CustomerCount,
+    MIN(TotalSpend) AS LowestSpend,
+    MAX(TotalSpend) AS HighestSpend
+FROM Quartiles
+GROUP BY SpendQuartile
+ORDER BY SpendQuartile;
+-> ['SpendQuartile', 'CustomerCount', 'LowestSpend', 'HighestSpend'] [(1, 15, 36.64, 37.62), (2, 15, 37.62, 37.62), (3, 15, 37.62, 39.62)]
+
+=== q34 WRONG_ROWS expected 5, got 90
+Q: How many invoices contain tracks from 3 or more different genres, by year?
+--- MINE
+WITH per_invoice AS (
+    SELECT i.InvoiceId,
+           strftime('%Y', i.InvoiceDate) AS Year,
+           COUNT(DISTINCT t.GenreId) AS Genres
+    FROM Invoice i
+    JOIN InvoiceLine il ON il.InvoiceId = i.InvoiceId
+    JOIN Track t ON t.TrackId = il.TrackId
+    GROUP BY i.InvoiceId
+)
+SELECT Year,
+       COUNT(*) AS Invoices
+FROM per_invoice
+WHERE Genres >= 3
+GROUP BY Year
+ORDER BY Year;
+-> ['Year', 'Invoices'] [('2009', 19), ('2010', 19), ('2011', 17)]
+--- AI
+SELECT 
+    strftime('%Y', i.InvoiceDate) AS Year,
+    COUNT(DISTINCT i.InvoiceId) AS InvoiceCount
+FROM Invoice i
+JOIN InvoiceLine il ON i.InvoiceId = il.InvoiceId
+JOIN Track t ON il.TrackId = t.TrackId
+GROUP BY i.InvoiceId, Year
+HAVING COUNT(DISTINCT t.GenreId) >= 3;
+-> ['Year', 'InvoiceCount'] [('2009', 1), ('2009', 1), ('2009', 1)]
+
+=== q35 MISSING_COLUMNS expected 2, got 1
+Q: Which 5 letters do the most track names start with (letters A to Z only, ignoring case)?
+--- MINE
+SELECT UPPER(SUBSTR(Name, 1, 1)) AS FirstLetter,
+       COUNT(*) AS Tracks
+FROM Track
+WHERE UPPER(SUBSTR(Name, 1, 1)) BETWEEN 'A' AND 'Z'
+GROUP BY FirstLetter
+ORDER BY Tracks DESC, FirstLetter
+LIMIT 5;
+-> ['FirstLetter', 'Tracks'] [('T', 368), ('S', 366), ('B', 224)]
+--- AI
+SELECT SUBSTR(UPPER(Name), 1, 1) AS Letter
+FROM Track
+WHERE SUBSTR(UPPER(Name), 1, 1) BETWEEN 'A' AND 'Z'
+GROUP BY Letter
+ORDER BY COUNT(*) DESC
+LIMIT 5;
+-> ['Letter'] [('T',), ('S',), ('B',)]
+
+=== q36 WRONG_VALUES 
+Q: Which customers made no purchase in the last 6 months of the data?
+--- MINE
+SELECT c.CustomerId, c.FirstName || ' ' || c.LastName AS customer,
+       date(MAX(i.InvoiceDate)) AS last_purchase
+FROM Customer c
+JOIN Invoice i ON i.CustomerId = c.CustomerId
+GROUP BY c.CustomerId
+HAVING date(MAX(i.InvoiceDate)) < (SELECT date(MAX(InvoiceDate), '-6 months') FROM Invoice)
+ORDER BY last_purchase, c.CustomerId;
+-> ['CustomerId', 'customer', 'last_purchase'] [(59, 'Puja Srivastava', '2012-05-30'), (38, 'Niklas Schröder', '2012-06-30'), (2, 'Leonie Köhler', '2012-07-13')]
+--- AI
+SELECT c.CustomerId, c.FirstName, c.LastName
+FROM Customer c
+WHERE c.CustomerId NOT IN (
+    SELECT DISTINCT i.CustomerId
+    FROM Invoice i
+    WHERE i.InvoiceDate >= date((SELECT MAX(InvoiceDate) FROM Invoice), '-6 month')
+);
+-> ['CustomerId', 'FirstName', 'LastName'] [(2, 'Leonie', 'Köhler'), (5, 'František', 'Wichterlová'), (7, 'Astrid', 'Gruber')]
+
+=== q39 MISSING_COLUMNS expected 3, got 2
+Q: Which 5 albums earned the most revenue?
+--- MINE
+SELECT al.AlbumId, al.Title, ROUND(SUM(il.UnitPrice * il.Quantity), 2) AS revenue
+FROM Album al
+JOIN Track t ON t.AlbumId = al.AlbumId
+JOIN InvoiceLine il ON il.TrackId = t.TrackId
+GROUP BY al.AlbumId
+ORDER BY revenue DESC, al.AlbumId
+LIMIT 5;
+-> ['AlbumId', 'Title', 'revenue'] [(253, 'Battlestar Galactica (Classic), Season 1', 35.82), (251, 'The Office, Season 3', 31.84), (23, 'Minha Historia', 26.73)]
+--- AI
+SELECT 
+    Album.Title AS AlbumTitle,
+    SUM(InvoiceLine.UnitPrice * InvoiceLine.Quantity) AS TotalRevenue
+FROM Album
+JOIN Track ON Album.AlbumId = Track.AlbumId
+JOIN InvoiceLine ON Track.TrackId = InvoiceLine.TrackId
+GROUP BY Album.AlbumId, Album.Title
+ORDER BY TotalRevenue DESC
+LIMIT 5;
+-> ['AlbumTitle', 'TotalRevenue'] [('Battlestar Galactica (Classic), Season 1', 35.82), ('The Office, Season 3', 31.84), ('Minha Historia', 26.73)]
