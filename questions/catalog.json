@@ -222,6 +222,37 @@
     "question": "Which 5 letters do the most track names start with (letters A to Z only, ignoring case)?",
     "sql_file": "sql/q35.sql",
     "expected_file": "expected/q35.csv"
+  },
+  {
+    "id": "q36",
+    "question": "Which customers made no purchase in the last 6 months of the data?",
+    "sql_file": "sql/q36.sql",
+    "expected_file": "expected/q36.csv"
+  },
+  {
+    "id": "q37",
+    "question": "Which 5 genres have the longest average track length, in minutes?",
+    "sql_file": "sql/q37.sql",
+    "expected_file": "expected/q37.csv"
+  },
+  {
+    "id": "q38",
+    "question": "What was the revenue in each year, and the percentage growth over the previous year?",
+    "sql_file": "sql/q38.sql",
+    "expected_file": "expected/q38.csv"
+  },
+  {
+    "id": "q39",
+    "question": "Which 5 albums earned the most revenue?",
+    "sql_file": "sql/q39.sql",
+    "expected_file": "expected/q39.csv"
+  },
+  {
+    "id": "q40",
+    "question": "How many artists have no albums?",
+    "sql_file": "sql/q40.sql",
+    "expected_file": "expected/q40.csv"
   }
+
 
 ]
