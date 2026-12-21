@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Analysis Auditor</title>
+<meta name="claude:search" content="AI Analysis Auditor, an interactive scroll story about checking AI-written SQL on 40 business questions. Animated dots regroup by result, with a toggle between strict checker and human review.">
+<style>
+:root{--bg:#0e1626;--ink:#eef2ff;--mut:#9aa6c4;--ok:#3ee6a8;--strict:#5aa9ff;--unc:#ffc857;--bad:#ff5c7a;--card:rgba(17,23,42,.82)}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,Segoe UI,sans-serif;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100vw;height:100vh}
+main{position:relative;pointer-events:none}
+section{min-height:100vh;display:flex;align-items:center;padding:24px max(20px,6vw)}
+.card{pointer-events:auto;max-width:440px;background:var(--card);border:1px solid #26304f;border-radius:18px;padding:28px}
+h1{font-size:clamp(2.4rem,7vw,4.6rem);line-height:1.05;letter-spacing:-.03em;margin-bottom:16px}
+h2{font-size:1.8rem;line-height:1.2;margin-bottom:12px}
+p{color:var(--mut);margin-bottom:12px}
+.big{font-size:4rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+button{font:inherit;color:var(--ink);background:#141c36;border:1px solid #34406a;border-radius:99px;padding:8px 16px;margin:4px 4px 0 0;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--strict)}
+.key span{display:block;font-size:.95rem}
+.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+#tip{position:fixed;display:none;background:#fff;color:#111;padding:4px 10px;border-radius:8px;font-size:.85rem;pointer-events:none;z-index:2}
+#bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--strict),var(--ok));z-index:2}
+@media(max-width:760px){section{align-items:flex-end;padding:16px}.card{padding:20px}.big{font-size:2.8rem}}
+@property --g1{syntax:'<color>';inherits:false;initial-value:#1d3b66}
+@property --g2{syntax:'<color>';inherits:false;initial-value:#22505c}
+@property --g3{syntax:'<color>';inherits:false;initial-value:#35325f}
+#bg{will-change:transform;opacity:.7;position:fixed;inset:-25%;transition:--g1 3s ease,--g2 3s ease,--g3 3s ease;animation:drift 40s ease-in-out infinite alternate;
+background:radial-gradient(circle at 20% 25%,var(--g1),transparent 55%),radial-gradient(circle at 80% 30%,var(--g2),transparent 52%),radial-gradient(circle at 55% 82%,var(--g3),transparent 55%),#0e1626}
+@keyframes drift{0%{transform:translate(-6%,-3%) rotate(0deg)}50%{transform:translate(4%,5%) rotate(9deg) scale(1.08)}100%{transform:translate(6%,-5%) rotate(-7deg)}}
+@media(prefers-reduced-motion:reduce){#bg{animation:none;transition:none}}
+.card{transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.js section:not(.on) .card{opacity:0;transform:translateY(28px)}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+<div id="bar"></div>
+<canvas id="c" aria-label="40 dots, one per audited question, grouped by result"></canvas>
+<div id="tip"></div>
+<main>
+<section data-scene="0"><div class="card">
+<h1>Can you trust AI-written SQL?</h1>
+<p>I asked an AI model 40 business questions about a music store database, then checked each answer against SQL I had verified myself.</p>
+<p>Each dot is one question. Scroll to audit them.</p>
+</div></section>
+
+<section data-scene="1"><div class="card">
+<h2>How the audit works</h2>
+<p>Pick a step.</p>
+<div id="steps"></div>
+<p id="stepText" aria-live="polite" style="margin-top:14px"></p>
+</div></section>
+
+<section data-scene="2"><div class="card">
+<h2>The strict checker's verdict</h2>
+<div class="big" style="color:var(--ok)">18/40</div>
+<p>Only 18 answers matched exactly on the first run.</p>
+<div class="key">
+<span><i style="background:var(--ok)"></i>18 passed</span>
+<span><i style="background:var(--strict)"></i>10 missing columns</span>
+<span><i style="background:var(--unc)"></i>8 wrong values</span>
+<span><i style="background:var(--bad)"></i>4 wrong rows</span>
+</div>
+</div></section>
+
+<section data-scene="3"><div class="card">
+<h2>Then I read every failure</h2>
+<div class="big" id="score">18/40</div>
+<p>Switch between the two judges.</p>
+<button id="bAuto" aria-pressed="true">Strict checker</button><button id="bHuman" aria-pressed="false">Human review</button>
+<div class="key" id="key" style="margin-top:14px"></div>
+</div></section>
+
+<section data-scene="4"><div class="card">
+<h2>Where it was not clean</h2>
+<p>Pick a question.</p>
+<div id="cases"></div>
+<p id="caseText" aria-live="polite" style="margin-top:14px"></p>
+</div></section>
+
+<section data-scene="5"><div class="card">
+<h2>What this shows</h2>
+<p>A checker alone would have undersold the model: 16 answers it rejected were correct on review. Human review still found 3 real mistakes.</p>
+<p>Limits: one model (gemini-3.5-flash-lite), 40 questions, one run, reviewed by one person.</p>
+<p>Built by Parth Borse. <a style="color:var(--strict)" href="https://github.com/Parth-Borse10/ai-analysis-auditor">Code on GitHub</a></p>
+</div></section>
+</main>
+<script>
+document.documentElement.classList.add('js');
+const C={ok:'#3ee6a8',strict:'#5aa9ff',unc:'#ffc857',bad:'#ff5c7a',idle:'#8d9ac0'};
+const AUTO=[['ok',18,'Passed'],['strict',10,'Missing columns'],['unc',8,'Wrong values'],['bad',4,'Wrong rows']];
+const HUMAN=[['ok',18,'Correct'],['strict',16,'Correct, checker too strict'],['unc',3,'Unclear question'],['bad',3,'AI mistake']];
+const expand=g=>g.flatMap(([c,n,l],i)=>Array.from({length:n},(_,k)=>({c,l,i,k,n})));
+const A=expand(AUTO),H=expand(HUMAN);
+const cv=document.getElementById('c'),x=cv.getContext('2d'),tip=document.getElementById('tip');
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W,Ht,scene=0,human=false,mouse={x:-999,y:-999};
+const dots=Array.from({length:40},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,p:Math.random()*6.28,label:''}));
+function size(){const d=devicePixelRatio||1;W=innerWidth;Ht=innerHeight;cv.width=W*d;cv.height=Ht*d;x.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',size);size();
+function target(i,t){
+  const wide=W>760,cx=wide?W*.67:W/2,cy=wide?Ht/2:Ht*.22,R=Math.min(wide?W*.27:W*.45,wide?Ht*.4:Ht*.2);
+  const p=dots[i].p;
+  if(scene===0){const r=R*Math.sqrt((i+.5)/40),a=i*2.4+t*.06;return{x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,c:C.idle,l:'Question waiting'}}
+  if(scene===1){const a=i/40*6.283+t*.07;return{x:cx+Math.cos(a)*R,y:cy+Math.sin(a)*R,c:C.idle,l:'In the pipeline'}}
+  if(scene===5){const col=i%8,row=i/8|0,g=R/4.2;const d=H[i];return{x:cx+(col-3.5)*g,y:cy+(row-2)*g,c:C[d.c],l:d.l}}
+  const d=(scene===2||(scene===3&&!human))?A[i]:H[i];
+  const gx=cx+(d.i%2?1:-1)*R*.5,gy=cy+(d.i>1?1:-1)*R*.5;
+  const r=R*.085*Math.sqrt(d.k+.5),a=d.k*2.4+(still?0:Math.sin(t*.4+p)*.08);
+  return{x:gx+Math.cos(a)*r,y:gy+Math.sin(a)*r,c:C[d.c],l:d.l}
+}
+const TABLES=[['Artist',.07,.1],['Album',.27,.07],['Track',.5,.15],['Genre',.73,.07],['MediaType',.93,.18],['InvoiceLine',.56,.93],['Invoice',.77,.83],['Customer',.93,.93],['Employee',.95,.55]];
+const JOINS=[[0,1],[1,2],[2,3],[2,4],[2,5],[5,6],[6,7],[7,8]];
+const SQL=['SELECT','JOIN InvoiceLine','SUM(UnitPrice * Quantity)','GROUP BY GenreId','ORDER BY Revenue DESC','LEFT JOIN Genre','NOT EXISTS','NTILE(4)','LAG(Revenue)','COUNT(DISTINCT TrackId)','HAVING COUNT(*) >= 3','\u2713 MATCH 2328.6','WITH per_customer AS'];
+function backdrop(t){
+  const P=TABLES.map(([n,u,v],i)=>({n,x:(W>760?u:.12+u*.76)*W+Math.sin(t*.14+i)*12,y:v*Ht+Math.cos(t*.11+i*2)*12}));
+  x.lineWidth=1;x.globalAlpha=W>760?1:.35;
+  JOINS.forEach(([a,b],i)=>{const p=P[a],q=P[b];x.strokeStyle='rgba(125,170,220,.16)';x.beginPath();x.moveTo(p.x,p.y);x.lineTo(q.x,q.y);x.stroke();
+    const f=(t*.08+i*.23)%1;x.fillStyle='rgba(110,220,205,.75)';x.beginPath();x.arc(p.x+(q.x-p.x)*f,p.y+(q.y-p.y)*f,2.5,0,6.283);x.fill()});
+  x.textAlign='center';x.textBaseline='middle';x.font='12px ui-monospace,Consolas,monospace';
+  P.forEach(p=>{const w=x.measureText(p.n).width+22;x.fillStyle='rgba(18,32,54,.85)';x.strokeStyle='rgba(125,170,220,.3)';
+    x.fillRect(p.x-w/2,p.y-13,w,26);x.strokeRect(p.x-w/2,p.y-13,w,26);x.fillStyle='rgba(190,212,240,.6)';x.fillText(p.n,p.x,p.y)});
+  SQL.slice(0,W>760?13:7).forEach((q,i)=>{const f=(i*.618+t*(.005+(i%3)*.0015))%1,u=(i*.382+.08)%1;
+    x.fillStyle=`rgba(170,205,240,${.3*Math.sin(f*3.1416)})`;x.fillText(q,W*(.08+u*.84),Ht*(1-f))});
+  x.globalAlpha=1;
+}
+let last=0;
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function frame(ms){
+  const dt=Math.min((ms-last)/1000,.05);last=ms;
+  const t=still?0:ms/1000;x.clearRect(0,0,W,Ht);let hit=null;
+  backdrop(t);
+  const T=dots.map((_,i)=>target(i,t));
+  dots.forEach((d,i)=>{const k=still?1:1-Math.exp(-dt*(2.1+(i%7)*.15));
+    d.vx=(d.vx??d.x);d.vy=(d.vy??d.y);d.vx+=(T[i].x-d.vx)*k;d.vy+=(T[i].y-d.vy)*k;d.x+=(d.vx-d.x)*k*2;d.y+=(d.vy-d.y)*k*2;
+    const to=rgb(T[i].c);d.col=d.col?d.col.map((v,j)=>v+(to[j]-v)*k):to;d.r=d.r||7;d.label=T[i].l});
+  if(scene<2){x.strokeStyle='rgba(141,154,192,.16)';for(let i=0;i<40;i++)for(let j=i+1;j<40;j++){const a=dots[i],b=dots[j];const gap=Math.hypot(a.x-b.x,a.y-b.y);if(gap<80){x.strokeStyle=`rgba(141,154,192,${.22*(1-gap/80)})`;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}}}
+  dots.forEach((d,i)=>{const near=Math.hypot(d.x-mouse.x,d.y-mouse.y)<14;if(near)hit=d;
+    const col=`rgb(${d.col.map(Math.round)})`,base=W>760?7:5;d.r+=((near?base+4:base)-d.r)*(1-Math.exp(-dt*10));
+    x.fillStyle=col;[[2.8,.07],[1.8,.14],[1,1]].forEach(([m,o])=>{x.globalAlpha=o;x.beginPath();x.arc(d.x,d.y,d.r*m,0,6.283);x.fill()});x.globalAlpha=1});
+  
+  tip.style.display=hit?'block':'none';
+  if(hit){tip.textContent=hit.label;tip.style.left=mouse.x+12+'px';tip.style.top=mouse.y+12+'px'}
+  requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame);
+addEventListener('pointermove',e=>mouse={x:e.clientX,y:e.clientY});
+addEventListener('pointerdown',e=>mouse={x:e.clientX,y:e.clientY});
+function onScroll(){
+  document.querySelectorAll('section').forEach(s=>{const r=s.getBoundingClientRect();const here=r.top<Ht/2&&r.bottom>Ht/2;s.classList.toggle('on',here);if(here)scene=+s.dataset.scene});
+  const max=document.documentElement.scrollHeight-innerHeight;
+  mood();
+  document.getElementById('bar').style.width=(max?scrollY/max*100:0)+'%'
+}
+addEventListener('scroll',onScroll,{passive:true});
+function chooser(box,out,items){
+  items.forEach(([name,text],n)=>{const b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed',n===0);
+    b.onclick=()=>{box.querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o===b));out.textContent=text};box.append(b)});
+  out.textContent=items[0][1]
+}
+const $=id=>document.getElementById(id);
+chooser($('steps'),$('stepText'),[
+ ['1 Ask','Each of the 40 business questions goes to the AI model with a prompt.'],
+ ['2 Write','The model returns a SQL query, which is saved without edits.'],
+ ['3 Run','The query runs on the Chinook music store database in SQLite.'],
+ ['4 Compare','A Python script compares its rows with the verified answer.'],
+ ['5 Review','I read every failure and label the real cause.']]);
+chooser($('cases'),$('caseText'),[
+ ['q16','Top customer per country. Labelled: AI mistake.'],
+ ['q22','New customers per year. Labelled: AI mistake.'],
+ ['q34','Invoices with 3 or more genres, by year. Labelled: AI mistake.'],
+ ['q08','Revenue by sales rep. Labelled: unclear question.'],
+ ['q29','Albums with every track sold. Labelled: unclear question.'],
+ ['q32','Customer spend quartiles. Labelled: unclear question.']]);
+const MOODS=[['#1d3b66','#22505c','#35325f'],['#1f4a6b','#2b3f70','#1e5560'],['#16524f','#24486a','#2f3d63'],['#283f73','#1c5661','#41376b'],['#2e3f68','#22505c','#34456a'],['#1b5254','#2a3f6e','#1f4a5e']];
+function mood(){const m=scene===3&&human?MOODS[5]:MOODS[scene];m.forEach((c,i)=>$('bg').style.setProperty('--g'+(i+1),c))}
+function judge(h){human=h;mood();$('bAuto').setAttribute('aria-pressed',!h);$('bHuman').setAttribute('aria-pressed',h);
+  $('score').textContent=h?'34/40':'18/40';
+  $('key').innerHTML=(h?HUMAN:AUTO).map(([c,n,l])=>`<span><i style="background:${C[c]}"></i>${n} ${l.toLowerCase()}</span>`).join('')}
+$('bAuto').onclick=()=>judge(false);$('bHuman').onclick=()=>judge(true);judge(false);onScroll();
+</script>
+</body>
+</html>
