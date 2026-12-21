@@ -1,5 +1,4 @@
-# AI Analysis Auditor
-# AI Analysis Auditor
+﻿# AI Analysis Auditor
 
 Can you trust SQL written by AI? This project tests AI-generated SQL
 against 40 business questions with checked reference queries.
