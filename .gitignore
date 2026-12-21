@@ -1,3 +1,5 @@
 
 shop.db
 .venv/
+
+.env
