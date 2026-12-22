@@ -1,6 +1,7 @@
 ﻿# AI Analysis Auditor
 
 **[▶ View the live results page](https://parth-borse10.github.io/ai-analysis-auditor/)**
+
 Can you trust SQL written by AI? This project tests AI-generated SQL
 against 40 business questions with checked reference queries.
 
